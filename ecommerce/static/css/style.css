@@ -1,0 +1,49 @@
+body {
+    font-family: 'Noto Sans', sans-serif;
+  }
+  
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Rubik', sans-serif;
+}
+
+
+.carousel-item img{
+    object-fit: cover;
+    object-position: top;
+    height: 60vh;
+    overflow: hidden;
+}
+
+.card{
+    
+    display: flex ;
+    flex-direction: column;
+    height: 100%;   
+}
+
+.card-body{
+    flex-grow: 1;
+}
+
+.old_price{
+    font-weight: bold;
+    color: red ;
+}
+
+.new_price{
+    font-weight: bold;
+    background-color: green;
+    color: white;
+    padding: 2px;
+    border-radius: 5px;
+}
+
+input{
+    border: 3px solid rgb(174, 174, 174);
+    border-radius: 5px;
+}
+
+.card:hover{
+    transform: scale(1.02);
+    transition: transform 0.3s ease;
+}

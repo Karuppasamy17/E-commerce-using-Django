@@ -1,0 +1,158 @@
+{% extends 'layouts/main.html' %}
+{% block title %}
+    Next Drip | Collections
+{% endblock title %}
+{% block content %}
+<section class="bg-light py-4 my-5 mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-12">
+        <h4>{{ product_name }}</h4>
+        <hr style="height:2px;border-width:0;color:gray;background-color:gray">
+      </div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'collections'%}">Category</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'collections' products.Category.name %}">{{products.Category.name}}</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{products.name}}</li>
+        </ol>
+      </nav>
+      {% include "inc/message.html" %}
+      <div class="col-lg-4 col-md-2 my-3">
+        <a href="" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+          <img src="{{products.product_image.url}}" class="card-image-top " alt="Product" width="100%" height="450px">
+        </a>
+      </div>
+      <div class="col-8">
+        <h5 class="text-success">{{products.name | upper}}</h5>
+        <p>{{products.vendor}}</p>
+        <p>{{products.description}}</p>
+        <h6 class="my-2 text-danger">Current price: <s>{{products.original_price}}</s></h6>
+        <h5 class="my-2 text-primary">Offer price  : {{products.selling_price}}</h5>
+      <div>
+      {% if products.quantity > 0 %}
+      <input type="hidden" value="{{products.id}}" id="pid">
+      <p>
+        <div class="input-group" style="width:150px">
+          <button class="btn btn-success" id="btnMinus"><i class="fa fa-minus"></i></button>
+          <input type="text" name="qty" id="txtqty" value="1" class="form-control text-center w-20">
+          <button class="btn btn-success" id="btnPlus"><i class="fa fa-plus"></i></button>
+        </div>
+      </p>
+      <button class="btn btn-primary" id="btnCart"><i class="fa fa-shopping-cart"></i> Add to cart</button>
+      {% else %}
+      <button class="btn btn-secondary"><i class="fa fa-minus"></i> Out of Stock</button>
+      {% endif %}
+      <button class="btn btn-danger" id="btnWish"><i class="fa fa-heart"></i> Wishlist</button>
+    </div>
+  </div>
+</section>
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="staticBackdropLabel">{{product_name}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <img src="{{products.product_image.url}}" class="card-image-top " alt="Product" width="100%" height="550px">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded",function(event){
+    const btnPlus=document.getElementById('btnPlus');
+    const btnMinus=document.getElementById('btnMinus');
+    const txtqty=document.getElementById('txtqty');
+    const pid=document.getElementById('pid');
+    const btnCart=document.getElementById('btnCart');
+    const btnCbtnWishart=document.getElementById('btnWish');
+
+    btnPlus.addEventListener("click",function(){
+      let qty = parseInt(txtqty.value,10);
+      qty=isNaN(qty)?0:qty;
+      if(qty<10){
+        qty++;
+        txtqty.value=qty;
+      }
+    });
+
+    btnMinus.addEventListener("click",function(){
+      let qty = parseInt(txtqty.value,10);
+      qty=isNaN(qty)?0:qty;
+      if(qty>1){
+        qty--;
+        txtqty.value=qty;
+      }
+    });
+
+    btnCart.addEventListener("click",function(){
+      let qty = parseInt(txtqty.value,10);
+      qty=isNaN(qty)?0:qty;
+      if(qty>0){
+        let postObj = {
+          'product_qty':qty,
+          'pid':pid.value,
+        }
+        console.log(postObj);
+        fetch("/addtocart",{
+          method: 'POST',
+          credentials: 'same-origin',
+          headers:{
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': '{{csrf_token}}',
+          },
+          body: JSON.stringify(postObj)
+        }).then(response =>{
+          return response.json();
+        }).then(data =>{
+          // console.log(data)
+          alert(data['status']);
+          if (data.redirect){
+            window.location.href=data.redirect
+          }
+        });
+      }
+      else{
+        alert("Please enter the quantity")
+      }
+    });
+
+    btnWish.addEventListener("click",function(){
+
+        let postObj = {
+          'pid':pid.value,
+        }
+        console.log(postObj);
+        fetch("/wishlist",{
+          method: 'POST',
+          credentials: 'same-origin',
+          headers:{
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': '{{csrf_token}}',
+          },
+          body: JSON.stringify(postObj)
+        }).then(response =>{
+          return response.json();
+        }).then(data =>{
+          // console.log(data)
+          alert(data['status']);
+          if (data.redirect){
+            window.location.href=data.redirect
+          }
+        });
+      });
+      
+
+  });
+</script>
+
+
+
+{% endblock content %}
+

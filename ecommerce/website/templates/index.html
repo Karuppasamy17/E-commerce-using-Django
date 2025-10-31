@@ -1,0 +1,41 @@
+{% extends 'layouts/main.html' %}
+{% block title %}
+    Next Drip | Online Shopping
+{% endblock title %}
+{% block content %}
+
+{% include 'inc/slider.html' %}
+{% include "inc/message.html" %}
+<div class="container-fluid" style="margin-top:50px">
+    <section class="bg-light py-4 my-3 p-3">
+        <div class="row">
+            <div class="col-lg-12">
+                <h4>Trending Products</h4>
+                <hr style="height:2px;border-width:0;color:gray;background-color:gray">
+            </div>
+            {% include "inc/message.html" %}
+        </div>
+        <div class="row justify-content-center p-3">
+            {% for item in products %}
+                <div class="col-md-4 col-lg-3 d-flex p-3">
+                    <div class="shadow card my-3 w-100 h-100">
+                        <img src="{{ item.product_image.url }}" class=" card-image-top" alt="Categories" style="height: 400px; object-fit: fill;">
+                        <a href="{% url 'product_details' item.Category.name item.name %}" style="text-decoration: none">  
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title text-primary">{{ item.name }}</h5>
+                                <p class="card-text">
+                                    <span class="float-start old_price"><s>Rs.{{ item.original_price | stringformat:'d'}}</s></span>
+                                    <span class="float-end new_price">Rs.{{ item.selling_price | stringformat:'d'}}</span>
+                                </p>
+                            </div>
+                        </a>    
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div> 
+{% endblock content %}
+
+
+

@@ -1,0 +1,65 @@
+{% extends 'layouts/main.html' %}
+{% block title %}
+    Login | E-commerce
+{% endblock title %}
+{% block content %}
+<div class="container" style="margin-top:70px; min-height:600px">
+    <div class="row">
+        <div class="col-12 text-center">
+            <h4 class="mb-3">User Information</h4>
+            <hr style="height:2px;border-width:0;color:gray;background-color:gray">
+        </div>
+        {% include "inc/message.html" %}
+    </div>
+    <section class="py-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-4"></div>
+                <div class="shadow col-lg-4 col-md-4 bg-light p-3">
+                    <form method="post" action="">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="username" class="form-label">User Name</label>
+                            <input type="text" name="username" id="username" class="form-control" value="{{username}}" readonly>
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="text" name="email" id="email" class="form-control" value="{{email}}" readonly>
+                        </div>
+                        <div class="mb-4">
+                            <label for="FirstName" class="form-label">First Name</label>
+                            <input type="text" name="FirstName" id="FirstName" class="form-control editable" 
+                                   value="{{ user_info.firstName|default_if_none:'' }}" {% if user_info %}readonly{% endif %}>
+                        </div>
+                    
+                        <div class="mb-4">
+                            <label for="SecondName" class="form-label">Second Name</label>
+                            <input type="text" name="SecondName" id="SecondName" class="form-control editable" 
+                                   value="{{ user_info.secondName|default_if_none:'' }}" {% if user_info %}readonly{% endif %}>
+                        </div>
+                    
+                        <div class="mb-4">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea name="Address" id="Address" class="form-control editable" {% if user_info %}readonly{% endif %}>{{ user_info.address|default_if_none:'' }}</textarea>
+                        </div>
+                        <button id="edit-btn" type="button" class="btn btn-primary w-100 mb-3">Edit</button><br>
+                        <button id="save-btn" type="submit" class="btn btn-primary w-100" {% if user_info %} disabled {% endif %}>Save</button>
+                    </form>
+                </div>
+                <div class="col-4"></div>
+            </div>
+        </div>
+    </section>
+    <script>
+        const edit_btn=document.getElementById('edit-btn');
+        const save_btn=document.getElementById('save-btn');
+        const editable=document.querySelectorAll('.editable');
+
+        edit_btn.addEventListener("click",() => {
+            editable.forEach(field => field.removeAttribute('readonly'));
+            edit_btn.style.display='none';
+            save_btn.removeAttribute('disabled');
+        });
+    </script>
+</div>
+{% endblock content %}
